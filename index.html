@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Hospital Management System</h1>
+            <!-- <p>A modular, full-stack simulation for managing medical facilities</p> -->
+        </header>
+
+        <main>
+            <div class="dashboard">
+                <div class="module-card" onclick="location.href='registration.html'">
+                    <div class="card-icon">👤</div>
+                    <h2>Patient Registration</h2>
+                    <p>Register new patients and manage patient information</p>
+                </div>
+
+                <div class="module-card" onclick="location.href='doctor.html'">
+                    <div class="card-icon">👨‍⚕️</div>
+                    <h2>Doctor Management</h2>
+                    <p>Add new doctors and view doctor information</p>
+                </div>
+
+                <div class="module-card" onclick="location.href='appointment.html'">
+                    <div class="card-icon">📅</div>
+                    <h2>Appointment Booking</h2>
+                    <p>Schedule appointments with available doctors</p>
+                </div>
+
+                <div class="module-card" onclick="location.href='history.html'">
+                    <div class="card-icon">📋</div>
+                    <h2>Medical History</h2>
+                    <p>View patient medical history and records</p>
+                </div>
+
+                <div class="module-card" onclick="location.href='billing.html'">
+                    <div class="card-icon">💰</div>
+                    <h2>Billing System</h2>
+                    <p>Generate and view patient bills</p>
+                </div>
+            </div>
+
+            <section class="system-status">
+                <h2>System Status</h2>
+                <div class="status-item">
+                    <div class="status-label">Backend Status:</div>
+                    <div class="status-value" id="backend-status">Unknown</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Data Files:</div>
+                    <div class="status-value" id="data-files">Checking...</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Last Activity:</div>
+                    <div class="status-value" id="last-activity">None</div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Hospital Management System &copy; 2023</p>
+            <p><small>This is a simulation project. No real server or database is used.</small></p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Check if localStorage has been initialized
+        if (!localStorage.getItem('hms_initialized')) {
+            // Initialize localStorage
+            localStorage.setItem('hms_initialized', 'true');
+            localStorage.setItem('last_activity', 'System initialized: ' + new Date().toLocaleString());
+        }
+        
+        // Update status displays
+        document.getElementById('last-activity').textContent = localStorage.getItem('last_activity') || 'None';
+        
+        // Simple check to see if data files exist (this is simulated since we can't directly check files from JS)
+        const dataFiles = ['patients.txt', 'doctors.txt', 'appointments.txt', 'medical_history.txt', 'bills.txt'];
+        let fileStatus = '';
+        
+        if (localStorage.getItem('data_files_initialized') === 'true') {
+            fileStatus = 'Initialized';
+            document.getElementById('data-files').textContent = fileStatus;
+        } else {
+            fileStatus = 'Not initialized - Run backend first';
+            document.getElementById('data-files').textContent = fileStatus;
+            document.getElementById('data-files').classList.add('warning');
+        }
+        
+        // Check "backend status" - this is simulated
+        if (localStorage.getItem('backend_last_run')) {
+            const lastRun = new Date(localStorage.getItem('backend_last_run'));
+            const now = new Date();
+            const diffMinutes = Math.round((now - lastRun) / (1000 * 60));
+            
+            if (diffMinutes < 60) {
+                document.getElementById('backend-status').textContent = 'Active (Last run: ' + diffMinutes + ' minutes ago)';
+                document.getElementById('backend-status').classList.add('active');
+            } else {
+                document.getElementById('backend-status').textContent = 'Inactive (Last run: ' + Math.round(diffMinutes / 60) + ' hours ago)';
+                document.getElementById('backend-status').classList.add('inactive');
+            }
+        } else {
+            document.getElementById('backend-status').textContent = 'Not started - Run backend first';
+            document.getElementById('backend-status').classList.add('warning');
+        }
+    </script>
+</body>
+</html> 

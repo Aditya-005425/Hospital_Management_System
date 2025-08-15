@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing System | Hospital Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Billing System</h1>
+            <nav>
+                <a href="index.html" class="nav-link">Dashboard</a>
+                <a href="registration.html" class="nav-link">Registration</a>
+                <a href="doctor.html" class="nav-link">Doctors</a>
+                <a href="appointment.html" class="nav-link">Appointments</a>
+                <a href="history.html" class="nav-link">Medical History</a>
+                <a href="billing.html" class="nav-link active">Billing</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="content-wrapper">
+                <div class="form-section">
+                    <h2>Generate New Bill</h2>
+                    <form id="billing-form">
+                        <div class="form-group">
+                            <label for="patient-id">Patient ID*</label>
+                            <div class="input-with-dropdown">
+                                <input type="text" id="patient-id" name="patient-id" required>
+                                <button type="button" class="btn small" id="patient-lookup">Lookup</button>
+                            </div>
+                            <div id="patient-info" class="preview-info">
+                                <!-- Patient preview info will be shown here -->
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="bill-date">Billing Date*</label>
+                            <input type="date" id="bill-date" name="bill-date" required value="">
+                        </div>
+                        
+                        <div class="charges-section">
+                            <h3>Charges</h3>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="consultation-fee">Consultation Fee ($)*</label>
+                                    <input type="number" id="consultation-fee" name="consultation-fee" min="0" step="0.01" required value="0">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="medication-fee">Medication Fee ($)*</label>
+                                    <input type="number" id="medication-fee" name="medication-fee" min="0" step="0.01" required value="0">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="lab-fee">Laboratory Fee ($)*</label>
+                                    <input type="number" id="lab-fee" name="lab-fee" min="0" step="0.01" required value="0">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="other-charges">Other Charges ($)*</label>
+                                    <input type="number" id="other-charges" name="other-charges" min="0" step="0.01" required value="0">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="charge-description">Description of Other Charges</label>
+                                <textarea id="charge-description" name="charge-description" rows="2"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="summary-section">
+                            <h3>Bill Summary</h3>
+                            <div class="summary-table">
+                                <div class="summary-row">
+                                    <span class="summary-label">Consultation Fee:</span>
+                                    <span class="summary-value">$<span id="summary-consultation">0.00</span></span>
+                                </div>
+                                <div class="summary-row">
+                                    <span class="summary-label">Medication Fee:</span>
+                                    <span class="summary-value">$<span id="summary-medication">0.00</span></span>
+                                </div>
+                                <div class="summary-row">
+                                    <span class="summary-label">Laboratory Fee:</span>
+                                    <span class="summary-value">$<span id="summary-lab">0.00</span></span>
+                                </div>
+                                <div class="summary-row">
+                                    <span class="summary-label">Other Charges:</span>
+                                    <span class="summary-value">$<span id="summary-other">0.00</span></span>
+                                </div>
+                                <div class="summary-row total-row">
+                                    <span class="summary-label">Total Amount:</span>
+                                    <span class="summary-value">$<span id="summary-total">0.00</span></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-buttons">
+                            <button type="submit" class="btn primary">Generate Bill</button>
+                            <button type="reset" class="btn secondary">Clear Form</button>
+                            <button type="button" class="btn" id="calculate-total">Calculate Total</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="view-section">
+                    <h2>Billing History</h2>
+                    <div class="search-container">
+                        <div class="input-with-dropdown">
+                            <input type="text" id="search-patient-id" placeholder="Enter Patient ID...">
+                            <button type="button" class="btn" id="search-bills">Search</button>
+                        </div>
+                        <select id="payment-status-filter">
+                            <option value="">All Statuses</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Pending">Pending</option>
+                        </select>
+                    </div>
+                    
+                    <div id="patient-header" class="patient-header">
+                        <!-- Patient information will be displayed here -->
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="bills-table">
+                            <thead>
+                                <tr>
+                                    <th>Bill ID</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Bill records will be dynamically populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="bill-details-modal" class="modal">
+                <div class="modal-content wide-modal">
+                    <span class="close-modal">&times;</span>
+                    <h2>Bill Details</h2>
+                    <div id="bill-details-container">
+                        <!-- Bill details will be displayed here -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="notification" class="notification">
+                <span id="notification-message"></span>
+                <span class="close-notification">&times;</span>
+            </div>
+        </main>
+
+        <footer>
+            <p>Hospital Management System &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default date to today
+            document.getElementById('bill-date').valueAsDate = new Date();
+            
+            // Setup input event listeners for real-time calculation
+            const feeInputs = ['consultation-fee', 'medication-fee', 'lab-fee', 'other-charges'];
+            feeInputs.forEach(id => {
+                document.getElementById(id).addEventListener('input', updateBillSummary);
+            });
+            
+            // Calculate total button
+            document.getElementById('calculate-total').addEventListener('click', function(event) {
+                event.preventDefault();
+                updateBillSummary();
+            });
+            
+            // Lookup patient button
+            document.getElementById('patient-lookup').addEventListener('click', function() {
+                const patientId = document.getElementById('patient-id').value;
+                if (!patientId) {
+                    showNotification('Please enter a patient ID', 'error');
+                    return;
+                }
+                
+                // Look up patient in localStorage (simulating database query)
+                const patients = JSON.parse(localStorage.getItem('patients') || '[]');
+                const patient = patients.find(p => p.id === patientId);
+                
+                if (patient) {
+                    // Display patient info preview
+                    document.getElementById('patient-info').innerHTML = `
+                        <p><strong>${patient.name}</strong> (${patient.age} years, ${patient.gender})</p>
+                        <p>Contact: ${patient.contact}</p>
+                    `;
+                    document.getElementById('patient-info').style.display = 'block';
+                } else {
+                    showNotification('Patient not found', 'error');
+                    document.getElementById('patient-info').style.display = 'none';
+                }
+            });
+            
+            // Form submission handler
+            document.getElementById('billing-form').addEventListener('submit', function(event) {
+                event.preventDefault();
+                
+                // Get form values
+                const patientId = document.getElementById('patient-id').value;
+                const billDate = document.getElementById('bill-date').value;
+                const consultationFee = parseFloat(document.getElementById('consultation-fee').value) || 0;
+                const medicationFee = parseFloat(document.getElementById('medication-fee').value) || 0;
+                const labFee = parseFloat(document.getElementById('lab-fee').value) || 0;
+                const otherCharges = parseFloat(document.getElementById('other-charges').value) || 0;
+                const chargeDescription = document.getElementById('charge-description').value || 'N/A';
+                
+                // Calculate total
+                const totalAmount = consultationFee + medicationFee + labFee + otherCharges;
+                
+                // Validate form data
+                if (!patientId || !billDate || totalAmount <= 0) {
+                    showNotification('Please fill all required fields and ensure total amount is greater than zero', 'error');
+                    return;
+                }
+                
+                // Check if patient exists
+                const patients = JSON.parse(localStorage.getItem('patients') || '[]');
+                const patient = patients.find(p => p.id === patientId);
+                if (!patient) {
+                    showNotification('Patient not found', 'error');
+                    return;
+                }
+                
+                // Generate a temporary bill ID (In a real system, this would come from the server)
+                const tempId = 'BIL' + Date.now();
+                
+                // Create bill object
+                const bill = {
+                    id: tempId,
+                    patientId: patientId,
+                    patientName: patient.name,
+                    date: billDate,
+                    consultationFee: consultationFee,
+                    medicationFee: medicationFee,
+                    labFee: labFee,
+                    otherCharges: otherCharges,
+                    chargeDescription: chargeDescription,
+                    totalAmount: totalAmount,
+                    paymentStatus: 'Pending',
+                    createdAt: new Date().toISOString()
+                };
+                
+                // Store in localStorage (simulating database storage)
+                saveBill(bill);
+                
+                // Show success notification
+                showNotification('Bill generated successfully. ID: ' + tempId, 'success');
+                
+                // If current search is for this patient, refresh the display
+                const searchPatientId = document.getElementById('search-patient-id').value;
+                if (searchPatientId === patientId) {
+                    loadBills(patientId);
+                }
+                
+                // Reset the form
+                document.getElementById('billing-form').reset();
+                document.getElementById('patient-info').style.display = 'none';
+                updateBillSummary();
+                
+                // Set default date to today again
+                document.getElementById('bill-date').valueAsDate = new Date();
+                
+                // Update last activity
+                localStorage.setItem('last_activity', 'Bill generated: ' + new Date().toLocaleString());
+                
+                // In a real system, you would also trigger the C++ backend to save to the file
+                alert('INSTRUCTION: To complete generating this bill, run the backend C++ program with the command:\n\n' + 
+                      'generate_bill "' + patientId + '" ' + consultationFee + ' ' + medicationFee + ' ' + labFee + ' ' + otherCharges);
+            });
+            
+            // Search button handler
+            document.getElementById('search-bills').addEventListener('click', function() {
+                const patientId = document.getElementById('search-patient-id').value;
+                if (!patientId) {
+                    showNotification('Please enter a patient ID to search', 'error');
+                    return;
+                }
+                
+                loadBills(patientId);
+            });
+            
+            // Payment status filter
+            document.getElementById('payment-status-filter').addEventListener('change', function() {
+                const patientId = document.getElementById('search-patient-id').value;
+                if (patientId) {
+                    loadBills(patientId, this.value);
+                }
+            });
+            
+            // Modal close button
+            document.querySelector('.close-modal').addEventListener('click', function() {
+                document.getElementById('bill-details-modal').style.display = 'none';
+            });
+            
+            // Notification close button
+            document.querySelector('.close-notification').addEventListener('click', function() {
+                document.getElementById('notification').style.display = 'none';
+            });
+        });
+        
+        // Update bill summary in real-time
+        function updateBillSummary() {
+            const consultationFee = parseFloat(document.getElementById('consultation-fee').value) || 0;
+            const medicationFee = parseFloat(document.getElementById('medication-fee').value) || 0;
+            const labFee = parseFloat(document.getElementById('lab-fee').value) || 0;
+            const otherCharges = parseFloat(document.getElementById('other-charges').value) || 0;
+            
+            const total = consultationFee + medicationFee + labFee + otherCharges;
+            
+            // Update summary display
+            document.getElementById('summary-consultation').textContent = consultationFee.toFixed(2);
+            document.getElementById('summary-medication').textContent = medicationFee.toFixed(2);
+            document.getElementById('summary-lab').textContent = labFee.toFixed(2);
+            document.getElementById('summary-other').textContent = otherCharges.toFixed(2);
+            document.getElementById('summary-total').textContent = total.toFixed(2);
+        }
+        
+        // Save bill to localStorage
+        function saveBill(bill) {
+            let bills = JSON.parse(localStorage.getItem('bills') || '[]');
+            bills.push(bill);
+            localStorage.setItem('bills', JSON.stringify(bills));
+        }
+        
+        // Load bills for a specific patient
+        function loadBills(patientId, statusFilter = '') {
+            // Get patient details
+            const patients = JSON.parse(localStorage.getItem('patients') || '[]');
+            const patient = patients.find(p => p.id === patientId);
+            
+            if (!patient) {
+                showNotification('Patient not found', 'error');
+                document.getElementById('patient-header').innerHTML = '';
+                document.getElementById('bills-table').querySelector('tbody').innerHTML = '<tr><td colspan="5" class="no-data">No patient found with ID: ' + patientId + '</td></tr>';
+                return;
+            }
+            
+            // Display patient header
+            document.getElementById('patient-header').innerHTML = `
+                <div class="patient-info">
+                    <h3>${patient.name}</h3>
+                    <p>ID: ${patient.id} | Age: ${patient.age} | Gender: ${patient.gender}</p>
+                </div>
+            `;
+            
+            // Get bills for this patient
+            let bills = JSON.parse(localStorage.getItem('bills') || '[]');
+            bills = bills.filter(bill => bill.patientId === patientId);
+            
+            // Apply status filter if provided
+            if (statusFilter) {
+                bills = bills.filter(bill => bill.paymentStatus === statusFilter);
+            }
+            
+            // Sort by date (newest first)
+            bills.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            const tbody = document.querySelector('#bills-table tbody');
+            
+            if (bills.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="no-data">No billing records found for this patient.</td></tr>';
+                return;
+            }
+            
+            // Display bills in table
+            tbody.innerHTML = '';
+            bills.forEach(bill => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${bill.id}</td>
+                    <td>${bill.date}</td>
+                    <td>$${bill.totalAmount.toFixed(2)}</td>
+                    <td><span class="status-badge ${bill.paymentStatus === 'Paid' ? 'status-completed' : 'status-scheduled'}">${bill.paymentStatus}</span></td>
+                    <td>
+                        <button class="btn small view-bill" data-id="${bill.id}">View</button>
+                        ${bill.paymentStatus === 'Pending' ? 
+                          `<button class="btn small mark-paid" data-id="${bill.id}">Mark Paid</button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Add event listeners to view buttons
+            document.querySelectorAll('.view-bill').forEach(button => {
+                button.addEventListener('click', function() {
+                    const billId = this.getAttribute('data-id');
+                    viewBillDetails(billId);
+                });
+            });
+            
+            // Add event listeners to mark paid buttons
+            document.querySelectorAll('.mark-paid').forEach(button => {
+                button.addEventListener('click', function() {
+                    const billId = this.getAttribute('data-id');
+                    markBillAsPaid(billId);
+                });
+            });
+        }
+        
+        // View bill details
+        function viewBillDetails(billId) {
+            const bills = JSON.parse(localStorage.getItem('bills') || '[]');
+            const bill = bills.find(b => b.id === billId);
+            
+            if (bill) {
+                const container = document.getElementById('bill-details-container');
+                container.innerHTML = `
+                    <div class="bill-invoice">
+                        <div class="invoice-header">
+                            <div class="hospital-info">
+                                <h3>Hospital Management System</h3>
+                                <p>123 Medical Center Blvd, Healthcare City</p>
+                                <p>Phone: (123) 456-7890</p>
+                            </div>
+                            <div class="invoice-details">
+                                <h4>INVOICE</h4>
+                                <p><strong>Invoice #:</strong> ${bill.id}</p>
+                                <p><strong>Date:</strong> ${bill.date}</p>
+                                <p><strong>Status:</strong> <span class="status-badge ${bill.paymentStatus === 'Paid' ? 'status-completed' : 'status-scheduled'}">${bill.paymentStatus}</span></p>
+                            </div>
+                        </div>
+                        
+                        <div class="patient-details">
+                            <h4>Bill To:</h4>
+                            <p><strong>${bill.patientName}</strong></p>
+                            <p>Patient ID: ${bill.patientId}</p>
+                        </div>
+                        
+                        <div class="invoice-items">
+                            <table class="invoice-table">
+                                <thead>
+                                    <tr>
+                                        <th>Description</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Consultation Fee</td>
+                                        <td>$${bill.consultationFee.toFixed(2)}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Medication</td>
+                                        <td>$${bill.medicationFee.toFixed(2)}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Laboratory Tests</td>
+                                        <td>$${bill.labFee.toFixed(2)}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Other Charges${bill.chargeDescription !== 'N/A' ? ' (' + bill.chargeDescription + ')' : ''}</td>
+                                        <td>$${bill.otherCharges.toFixed(2)}</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th>Total</th>
+                                        <th>$${bill.totalAmount.toFixed(2)}</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        
+                        <div class="invoice-footer">
+                            <p><strong>Note:</strong> Payment is due within 30 days of receipt.</p>
+                            <p>Thank you for choosing our medical services.</p>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn primary print-bill">Print Invoice</button>
+                        ${bill.paymentStatus === 'Pending' ? 
+                          `<button class="btn mark-paid-modal" data-id="${bill.id}">Mark as Paid</button>` : ''}
+                        <button class="btn secondary modal-close">Close</button>
+                    </div>
+                `;
+                
+                // Add close button functionality
+                container.querySelector('.modal-close').addEventListener('click', function() {
+                    document.getElementById('bill-details-modal').style.display = 'none';
+                });
+                
+                // Add print button functionality
+                container.querySelector('.print-bill').addEventListener('click', function() {
+                    window.print();
+                });
+                
+                // Add mark paid button functionality if present
+                const markPaidButton = container.querySelector('.mark-paid-modal');
+                if (markPaidButton) {
+                    markPaidButton.addEventListener('click', function() {
+                        const billId = this.getAttribute('data-id');
+                        markBillAsPaid(billId);
+                        document.getElementById('bill-details-modal').style.display = 'none';
+                    });
+                }
+                
+                // Show the modal
+                document.getElementById('bill-details-modal').style.display = 'block';
+            } else {
+                showNotification('Bill not found', 'error');
+            }
+        }
+        
+        // Mark bill as paid
+        function markBillAsPaid(billId) {
+            const bills = JSON.parse(localStorage.getItem('bills') || '[]');
+            const index = bills.findIndex(b => b.id === billId);
+            
+            if (index !== -1) {
+                // Update payment status to 'Paid'
+                bills[index].paymentStatus = 'Paid';
+                localStorage.setItem('bills', JSON.stringify(bills));
+                
+                // Show success notification
+                showNotification('Bill marked as paid successfully', 'success');
+                
+                // Refresh the bill list
+                const patientId = document.getElementById('search-patient-id').value;
+                const statusFilter = document.getElementById('payment-status-filter').value;
+                if (patientId) {
+                    loadBills(patientId, statusFilter);
+                }
+                
+                // Update last activity
+                localStorage.setItem('last_activity', 'Bill marked as paid: ' + new Date().toLocaleString());
+                
+                // In a real system, you would also trigger the C++ backend to update the file
+                alert('INSTRUCTION: To update this bill payment status in the backend, you would need to modify the bills.txt file.');
+            } else {
+                showNotification('Bill not found', 'error');
+            }
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            const messageElement = document.getElementById('notification-message');
+            
+            notification.className = 'notification';
+            notification.classList.add(type);
+            messageElement.textContent = message;
+            
+            notification.style.display = 'flex';
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html> 

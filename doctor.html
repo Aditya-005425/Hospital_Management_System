@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Management | Hospital Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Doctor Management</h1>
+            <nav>
+                <a href="index.html" class="nav-link">Dashboard</a>
+                <a href="registration.html" class="nav-link">Registration</a>
+                <a href="doctor.html" class="nav-link active">Doctors</a>
+                <a href="appointment.html" class="nav-link">Appointments</a>
+                <a href="history.html" class="nav-link">Medical History</a>
+                <a href="billing.html" class="nav-link">Billing</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="content-wrapper">
+                <div class="form-section">
+                    <h2>Add New Doctor</h2>
+                    <form id="doctor-form">
+                        <div class="form-group">
+                            <label for="name">Full Name*</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="specialty">Specialty*</label>
+                            <select id="specialty" name="specialty" required>
+                                <option value="">Select</option>
+                                <option value="Cardiology">Cardiology</option>
+                                <option value="Dermatology">Dermatology</option>
+                                <option value="Endocrinology">Endocrinology</option>
+                                <option value="Gastroenterology">Gastroenterology</option>
+                                <option value="Neurology">Neurology</option>
+                                <option value="Obstetrics">Obstetrics</option>
+                                <option value="Oncology">Oncology</option>
+                                <option value="Ophthalmology">Ophthalmology</option>
+                                <option value="Orthopedics">Orthopedics</option>
+                                <option value="Pediatrics">Pediatrics</option>
+                                <option value="Psychiatry">Psychiatry</option>
+                                <option value="Pulmonology">Pulmonology</option>
+                                <option value="Radiology">Radiology</option>
+                                <option value="Urology">Urology</option>
+                                <option value="General Medicine">General Medicine</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contact">Contact Number*</label>
+                            <input type="tel" id="contact" name="contact" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="schedule">Weekly Schedule*</label>
+                            <div class="schedule-container">
+                                <div class="schedule-day">
+                                    <input type="checkbox" id="monday" name="schedule" value="Monday">
+                                    <label for="monday">Monday</label>
+                                </div>
+                                <div class="schedule-day">
+                                    <input type="checkbox" id="tuesday" name="schedule" value="Tuesday">
+                                    <label for="tuesday">Tuesday</label>
+                                </div>
+                                <div class="schedule-day">
+                                    <input type="checkbox" id="wednesday" name="schedule" value="Wednesday">
+                                    <label for="wednesday">Wednesday</label>
+                                </div>
+                                <div class="schedule-day">
+                                    <input type="checkbox" id="thursday" name="schedule" value="Thursday">
+                                    <label for="thursday">Thursday</label>
+                                </div>
+                                <div class="schedule-day">
+                                    <input type="checkbox" id="friday" name="schedule" value="Friday">
+                                    <label for="friday">Friday</label>
+                                </div>
+                                <div class="schedule-day">
+                                    <input type="checkbox" id="saturday" name="schedule" value="Saturday">
+                                    <label for="saturday">Saturday</label>
+                                </div>
+                                <div class="schedule-day">
+                                    <input type="checkbox" id="sunday" name="schedule" value="Sunday">
+                                    <label for="sunday">Sunday</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="hours">Working Hours*</label>
+                            <div class="hours-container">
+                                <select id="start-time" name="start-time" required>
+                                    <option value="">Start Time</option>
+                                    <option value="08:00">08:00 AM</option>
+                                    <option value="09:00">09:00 AM</option>
+                                    <option value="10:00">10:00 AM</option>
+                                    <option value="11:00">11:00 AM</option>
+                                    <option value="12:00">12:00 PM</option>
+                                    <option value="13:00">01:00 PM</option>
+                                    <option value="14:00">02:00 PM</option>
+                                    <option value="15:00">03:00 PM</option>
+                                    <option value="16:00">04:00 PM</option>
+                                    <option value="17:00">05:00 PM</option>
+                                    <option value="18:00">06:00 PM</option>
+                                </select>
+                                <span class="separator">to</span>
+                                <select id="end-time" name="end-time" required>
+                                    <option value="">End Time</option>
+                                    <option value="12:00">12:00 PM</option>
+                                    <option value="13:00">01:00 PM</option>
+                                    <option value="14:00">02:00 PM</option>
+                                    <option value="15:00">03:00 PM</option>
+                                    <option value="16:00">04:00 PM</option>
+                                    <option value="17:00">05:00 PM</option>
+                                    <option value="18:00">06:00 PM</option>
+                                    <option value="19:00">07:00 PM</option>
+                                    <option value="20:00">08:00 PM</option>
+                                    <option value="21:00">09:00 PM</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-buttons">
+                            <button type="submit" class="btn primary">Add Doctor</button>
+                            <button type="reset" class="btn secondary">Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="view-section">
+                    <h2>Doctor Directory</h2>
+                    <div class="search-container">
+                        <input type="text" id="doctor-search" placeholder="Search doctors...">
+                        <select id="specialty-filter">
+                            <option value="">All Specialties</option>
+                            <option value="Cardiology">Cardiology</option>
+                            <option value="Dermatology">Dermatology</option>
+                            <option value="Endocrinology">Endocrinology</option>
+                            <option value="Gastroenterology">Gastroenterology</option>
+                            <option value="Neurology">Neurology</option>
+                            <option value="Obstetrics">Obstetrics</option>
+                            <option value="Oncology">Oncology</option>
+                            <option value="Ophthalmology">Ophthalmology</option>
+                            <option value="Orthopedics">Orthopedics</option>
+                            <option value="Pediatrics">Pediatrics</option>
+                            <option value="Psychiatry">Psychiatry</option>
+                            <option value="Pulmonology">Pulmonology</option>
+                            <option value="Radiology">Radiology</option>
+                            <option value="Urology">Urology</option>
+                            <option value="General Medicine">General Medicine</option>
+                        </select>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="doctors-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Specialty</th>
+                                    <th>Schedule</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Doctor records will be dynamically populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="doctor-details-modal" class="modal">
+                <div class="modal-content">
+                    <span class="close-modal">&times;</span>
+                    <h2>Doctor Details</h2>
+                    <div id="doctor-details-container">
+                        <!-- Doctor details will be displayed here -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="notification" class="notification">
+                <span id="notification-message"></span>
+                <span class="close-notification">&times;</span>
+            </div>
+        </main>
+
+        <footer>
+            <p>Hospital Management System &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Form submission handler
+            document.getElementById('doctor-form').addEventListener('submit', function(event) {
+                event.preventDefault();
+                
+                // Get form values
+                const name = document.getElementById('name').value;
+                const specialty = document.getElementById('specialty').value;
+                const contact = document.getElementById('contact').value;
+                
+                // Get selected days
+                const selectedDays = [];
+                document.querySelectorAll('input[name="schedule"]:checked').forEach(checkbox => {
+                    selectedDays.push(checkbox.value);
+                });
+                
+                // Get working hours
+                const startTime = document.getElementById('start-time').value;
+                const endTime = document.getElementById('end-time').value;
+                
+                // Validate form data
+                if (!name || !specialty || !contact || selectedDays.length === 0 || !startTime || !endTime) {
+                    showNotification('Please fill all required fields', 'error');
+                    return;
+                }
+                
+                // Format schedule
+                const schedule = selectedDays.join(', ') + ' (' + startTime + '-' + endTime + ')';
+                
+                // Generate a temporary doctor ID (In a real system, this would come from the server)
+                const tempId = 'DOC' + Date.now();
+                
+                // Create doctor object
+                const doctor = {
+                    id: tempId,
+                    name: name,
+                    specialty: specialty,
+                    contact: contact,
+                    schedule: schedule
+                };
+                
+                // Store in localStorage (simulating database storage)
+                saveDoctor(doctor);
+                
+                // Show success notification
+                showNotification('Doctor added successfully. ID: ' + tempId, 'success');
+                
+                // Update doctor table
+                loadDoctors();
+                
+                // Reset the form
+                document.getElementById('doctor-form').reset();
+                
+                // Update last activity
+                localStorage.setItem('last_activity', 'Doctor added: ' + new Date().toLocaleString());
+                
+                // In a real system, you would also trigger the C++ backend to save to the file
+                alert('INSTRUCTION: To complete adding this doctor, run the backend C++ program with the command:\n\n' + 
+                      'add_doctor "' + name + '" "' + specialty + '" "' + contact + '" "' + schedule + '"');
+            });
+            
+            // Initialize doctor table
+            loadDoctors();
+            
+            // Search functionality
+            document.getElementById('doctor-search').addEventListener('input', function() {
+                const specialtyFilter = document.getElementById('specialty-filter').value;
+                loadDoctors(this.value, specialtyFilter);
+            });
+            
+            // Specialty filter
+            document.getElementById('specialty-filter').addEventListener('change', function() {
+                const searchTerm = document.getElementById('doctor-search').value;
+                loadDoctors(searchTerm, this.value);
+            });
+            
+            // Modal close button
+            document.querySelector('.close-modal').addEventListener('click', function() {
+                document.getElementById('doctor-details-modal').style.display = 'none';
+            });
+            
+            // Notification close button
+            document.querySelector('.close-notification').addEventListener('click', function() {
+                document.getElementById('notification').style.display = 'none';
+            });
+        });
+        
+        // Save doctor to localStorage
+        function saveDoctor(doctor) {
+            let doctors = JSON.parse(localStorage.getItem('doctors') || '[]');
+            doctors.push(doctor);
+            localStorage.setItem('doctors', JSON.stringify(doctors));
+        }
+        
+        // Load doctors from localStorage and display in table
+        function loadDoctors(searchTerm = '', specialtyFilter = '') {
+            let doctors = JSON.parse(localStorage.getItem('doctors') || '[]');
+            
+            // Filter by search term if provided
+            if (searchTerm) {
+                searchTerm = searchTerm.toLowerCase();
+                doctors = doctors.filter(doctor => 
+                    doctor.name.toLowerCase().includes(searchTerm) || 
+                    doctor.id.toLowerCase().includes(searchTerm) ||
+                    doctor.specialty.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // Filter by specialty if provided
+            if (specialtyFilter) {
+                doctors = doctors.filter(doctor => doctor.specialty === specialtyFilter);
+            }
+            
+            const tbody = document.querySelector('#doctors-table tbody');
+            tbody.innerHTML = '';
+            
+            if (doctors.length === 0) {
+                // Display message if no doctors
+                const row = document.createElement('tr');
+                row.innerHTML = '<td colspan="5" class="no-data">No doctor records found</td>';
+                tbody.appendChild(row);
+            } else {
+                // Display doctor records
+                doctors.forEach(doctor => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${doctor.id}</td>
+                        <td>${doctor.name}</td>
+                        <td>${doctor.specialty}</td>
+                        <td>${doctor.schedule}</td>
+                        <td>
+                            <button class="btn small view-doctor" data-id="${doctor.id}">View</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                // Add event listeners to view buttons
+                document.querySelectorAll('.view-doctor').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const doctorId = this.getAttribute('data-id');
+                        viewDoctorDetails(doctorId);
+                    });
+                });
+            }
+        }
+        
+        // View doctor details
+        function viewDoctorDetails(doctorId) {
+            const doctors = JSON.parse(localStorage.getItem('doctors') || '[]');
+            const doctor = doctors.find(d => d.id === doctorId);
+            
+            if (doctor) {
+                const container = document.getElementById('doctor-details-container');
+                container.innerHTML = `
+                    <div class="doctor-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Doctor ID:</span>
+                            <span class="detail-value">${doctor.id}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Name:</span>
+                            <span class="detail-value">${doctor.name}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Specialty:</span>
+                            <span class="detail-value">${doctor.specialty}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Contact:</span>
+                            <span class="detail-value">${doctor.contact}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Schedule:</span>
+                            <span class="detail-value">${doctor.schedule}</span>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn primary">Edit</button>
+                        <button class="btn secondary modal-close">Close</button>
+                    </div>
+                `;
+                
+                // Add close button functionality
+                container.querySelector('.modal-close').addEventListener('click', function() {
+                    document.getElementById('doctor-details-modal').style.display = 'none';
+                });
+                
+                // Show the modal
+                document.getElementById('doctor-details-modal').style.display = 'block';
+            } else {
+                showNotification('Doctor not found', 'error');
+            }
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            const messageElement = document.getElementById('notification-message');
+            
+            notification.className = 'notification';
+            notification.classList.add(type);
+            messageElement.textContent = message;
+            
+            notification.style.display = 'flex';
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html> 

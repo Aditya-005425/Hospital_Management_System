@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical History | Hospital Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Medical History</h1>
+            <nav>
+                <a href="index.html" class="nav-link">Dashboard</a>
+                <a href="registration.html" class="nav-link">Registration</a>
+                <a href="doctor.html" class="nav-link">Doctors</a>
+                <a href="appointment.html" class="nav-link">Appointments</a>
+                <a href="history.html" class="nav-link active">Medical History</a>
+                <a href="billing.html" class="nav-link">Billing</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="content-wrapper">
+                <div class="form-section">
+                    <h2>Add Medical Record</h2>
+                    <form id="medical-record-form">
+                        <div class="form-group">
+                            <label for="patient-id">Patient ID*</label>
+                            <div class="input-with-dropdown">
+                                <input type="text" id="patient-id" name="patient-id" required>
+                                <button type="button" class="btn small" id="patient-lookup">Lookup</button>
+                            </div>
+                            <div id="patient-info" class="preview-info">
+                                <!-- Patient preview info will be shown here -->
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="doctor-id">Doctor ID*</label>
+                            <div class="input-with-dropdown">
+                                <input type="text" id="doctor-id" name="doctor-id" required>
+                                <button type="button" class="btn small" id="doctor-lookup">Lookup</button>
+                            </div>
+                            <div id="doctor-info" class="preview-info">
+                                <!-- Doctor preview info will be shown here -->
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="record-date">Date*</label>
+                            <input type="date" id="record-date" name="record-date" required value="">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="diagnosis">Diagnosis*</label>
+                            <textarea id="diagnosis" name="diagnosis" rows="2" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="treatment">Treatment*</label>
+                            <textarea id="treatment" name="treatment" rows="2" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="notes">Additional Notes</label>
+                            <textarea id="notes" name="notes" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-buttons">
+                            <button type="submit" class="btn primary">Add Record</button>
+                            <button type="reset" class="btn secondary">Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="view-section">
+                    <h2>Patient Medical History</h2>
+                    <div class="search-container">
+                        <div class="input-with-dropdown">
+                            <input type="text" id="search-patient-id" placeholder="Enter Patient ID...">
+                            <button type="button" class="btn" id="search-records">Search</button>
+                        </div>
+                    </div>
+                    
+                    <div id="patient-header" class="patient-header">
+                        <!-- Patient information will be displayed here -->
+                    </div>
+                    
+                    <div class="medical-records-container">
+                        <div id="medical-records" class="medical-records">
+                            <!-- Medical records will be displayed here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="record-details-modal" class="modal">
+                <div class="modal-content">
+                    <span class="close-modal">&times;</span>
+                    <h2>Medical Record Details</h2>
+                    <div id="record-details-container">
+                        <!-- Record details will be displayed here -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="notification" class="notification">
+                <span id="notification-message"></span>
+                <span class="close-notification">&times;</span>
+            </div>
+        </main>
+
+        <footer>
+            <p>Hospital Management System &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default date to today
+            document.getElementById('record-date').valueAsDate = new Date();
+            
+            // Lookup patient button
+            document.getElementById('patient-lookup').addEventListener('click', function() {
+                const patientId = document.getElementById('patient-id').value;
+                if (!patientId) {
+                    showNotification('Please enter a patient ID', 'error');
+                    return;
+                }
+                
+                // Look up patient in localStorage (simulating database query)
+                const patients = JSON.parse(localStorage.getItem('patients') || '[]');
+                const patient = patients.find(p => p.id === patientId);
+                
+                if (patient) {
+                    // Display patient info preview
+                    document.getElementById('patient-info').innerHTML = `
+                        <p><strong>${patient.name}</strong> (${patient.age} years, ${patient.gender})</p>
+                        <p>Contact: ${patient.contact}</p>
+                    `;
+                    document.getElementById('patient-info').style.display = 'block';
+                } else {
+                    showNotification('Patient not found', 'error');
+                    document.getElementById('patient-info').style.display = 'none';
+                }
+            });
+            
+            // Lookup doctor button
+            document.getElementById('doctor-lookup').addEventListener('click', function() {
+                const doctorId = document.getElementById('doctor-id').value;
+                if (!doctorId) {
+                    showNotification('Please enter a doctor ID', 'error');
+                    return;
+                }
+                
+                // Look up doctor in localStorage (simulating database query)
+                const doctors = JSON.parse(localStorage.getItem('doctors') || '[]');
+                const doctor = doctors.find(d => d.id === doctorId);
+                
+                if (doctor) {
+                    // Display doctor info preview
+                    document.getElementById('doctor-info').innerHTML = `
+                        <p><strong>${doctor.name}</strong> (${doctor.specialty})</p>
+                    `;
+                    document.getElementById('doctor-info').style.display = 'block';
+                } else {
+                    showNotification('Doctor not found', 'error');
+                    document.getElementById('doctor-info').style.display = 'none';
+                }
+            });
+            
+            // Form submission handler
+            document.getElementById('medical-record-form').addEventListener('submit', function(event) {
+                event.preventDefault();
+                
+                // Get form values
+                const patientId = document.getElementById('patient-id').value;
+                const doctorId = document.getElementById('doctor-id').value;
+                const recordDate = document.getElementById('record-date').value;
+                const diagnosis = document.getElementById('diagnosis').value;
+                const treatment = document.getElementById('treatment').value;
+                const notes = document.getElementById('notes').value || 'None';
+                
+                // Validate form data
+                if (!patientId || !doctorId || !recordDate || !diagnosis || !treatment) {
+                    showNotification('Please fill all required fields', 'error');
+                    return;
+                }
+                
+                // Check if patient exists
+                const patients = JSON.parse(localStorage.getItem('patients') || '[]');
+                const patient = patients.find(p => p.id === patientId);
+                if (!patient) {
+                    showNotification('Patient not found', 'error');
+                    return;
+                }
+                
+                // Check if doctor exists
+                const doctors = JSON.parse(localStorage.getItem('doctors') || '[]');
+                const doctor = doctors.find(d => d.id === doctorId);
+                if (!doctor) {
+                    showNotification('Doctor not found', 'error');
+                    return;
+                }
+                
+                // Generate a temporary record ID (In a real system, this would come from the server)
+                const tempId = 'MED' + Date.now();
+                
+                // Create medical record object
+                const medicalRecord = {
+                    id: tempId,
+                    patientId: patientId,
+                    patientName: patient.name,
+                    doctorId: doctorId,
+                    doctorName: doctor.name,
+                    date: recordDate,
+                    diagnosis: diagnosis,
+                    treatment: treatment,
+                    notes: notes,
+                    createdAt: new Date().toISOString()
+                };
+                
+                // Store in localStorage (simulating database storage)
+                saveMedicalRecord(medicalRecord);
+                
+                // Show success notification
+                showNotification('Medical record added successfully. ID: ' + tempId, 'success');
+                
+                // If current search is for this patient, refresh the display
+                const searchPatientId = document.getElementById('search-patient-id').value;
+                if (searchPatientId === patientId) {
+                    loadMedicalRecords(patientId);
+                }
+                
+                // Reset the form
+                document.getElementById('medical-record-form').reset();
+                document.getElementById('patient-info').style.display = 'none';
+                document.getElementById('doctor-info').style.display = 'none';
+                
+                // Set default date to today again
+                document.getElementById('record-date').valueAsDate = new Date();
+                
+                // Update last activity
+                localStorage.setItem('last_activity', 'Medical record added: ' + new Date().toLocaleString());
+                
+                // In a real system, you would also trigger the C++ backend to save to the file
+                alert('INSTRUCTION: To complete adding this medical record, run the backend C++ program with the command:\n\n' + 
+                      'add_medical_record "' + patientId + '" "' + doctorId + '" "' + recordDate + '" "' + diagnosis + '" "' + treatment + '" "' + notes + '"');
+            });
+            
+            // Search button handler
+            document.getElementById('search-records').addEventListener('click', function() {
+                const patientId = document.getElementById('search-patient-id').value;
+                if (!patientId) {
+                    showNotification('Please enter a patient ID to search', 'error');
+                    return;
+                }
+                
+                loadMedicalRecords(patientId);
+            });
+            
+            // Modal close button
+            document.querySelector('.close-modal').addEventListener('click', function() {
+                document.getElementById('record-details-modal').style.display = 'none';
+            });
+            
+            // Notification close button
+            document.querySelector('.close-notification').addEventListener('click', function() {
+                document.getElementById('notification').style.display = 'none';
+            });
+        });
+        
+        // Save medical record to localStorage
+        function saveMedicalRecord(record) {
+            let records = JSON.parse(localStorage.getItem('medicalRecords') || '[]');
+            records.push(record);
+            localStorage.setItem('medicalRecords', JSON.stringify(records));
+        }
+        
+        // Load medical records for a specific patient
+        function loadMedicalRecords(patientId) {
+            // Get patient details
+            const patients = JSON.parse(localStorage.getItem('patients') || '[]');
+            const patient = patients.find(p => p.id === patientId);
+            
+            if (!patient) {
+                showNotification('Patient not found', 'error');
+                document.getElementById('patient-header').innerHTML = '';
+                document.getElementById('medical-records').innerHTML = '<p class="no-data">No patient found with ID: ' + patientId + '</p>';
+                return;
+            }
+            
+            // Display patient header
+            document.getElementById('patient-header').innerHTML = `
+                <div class="patient-info">
+                    <h3>${patient.name}</h3>
+                    <p>ID: ${patient.id} | Age: ${patient.age} | Gender: ${patient.gender} | Blood Type: ${patient.bloodType}</p>
+                </div>
+            `;
+            
+            // Get medical records for this patient
+            let records = JSON.parse(localStorage.getItem('medicalRecords') || '[]');
+            records = records.filter(record => record.patientId === patientId);
+            
+            // Sort by date (newest first)
+            records.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            const recordsContainer = document.getElementById('medical-records');
+            
+            if (records.length === 0) {
+                recordsContainer.innerHTML = '<p class="no-data">No medical records found for this patient.</p>';
+                return;
+            }
+            
+            // Display records as cards
+            let html = '';
+            records.forEach(record => {
+                html += `
+                    <div class="record-card" data-id="${record.id}">
+                        <div class="record-header">
+                            <span class="record-date">${record.date}</span>
+                            <span class="record-id">ID: ${record.id}</span>
+                        </div>
+                        <div class="record-body">
+                            <p><strong>Doctor:</strong> ${record.doctorName}</p>
+                            <p><strong>Diagnosis:</strong> ${record.diagnosis}</p>
+                            <p><strong>Treatment:</strong> ${record.treatment}</p>
+                        </div>
+                        <div class="record-footer">
+                            <button class="btn small view-record" data-id="${record.id}">View Details</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            recordsContainer.innerHTML = html;
+            
+            // Add event listeners to view buttons
+            document.querySelectorAll('.view-record').forEach(button => {
+                button.addEventListener('click', function() {
+                    const recordId = this.getAttribute('data-id');
+                    viewRecordDetails(recordId);
+                });
+            });
+        }
+        
+        // View record details
+        function viewRecordDetails(recordId) {
+            const records = JSON.parse(localStorage.getItem('medicalRecords') || '[]');
+            const record = records.find(r => r.id === recordId);
+            
+            if (record) {
+                const container = document.getElementById('record-details-container');
+                container.innerHTML = `
+                    <div class="record-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Record ID:</span>
+                            <span class="detail-value">${record.id}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Patient:</span>
+                            <span class="detail-value">${record.patientName} (${record.patientId})</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Doctor:</span>
+                            <span class="detail-value">${record.doctorName} (${record.doctorId})</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Date:</span>
+                            <span class="detail-value">${record.date}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Diagnosis:</span>
+                            <span class="detail-value">${record.diagnosis}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Treatment:</span>
+                            <span class="detail-value">${record.treatment}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Notes:</span>
+                            <span class="detail-value">${record.notes}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Created:</span>
+                            <span class="detail-value">${new Date(record.createdAt).toLocaleString()}</span>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn primary print-record">Print Record</button>
+                        <button class="btn secondary modal-close">Close</button>
+                    </div>
+                `;
+                
+                // Add close button functionality
+                container.querySelector('.modal-close').addEventListener('click', function() {
+                    document.getElementById('record-details-modal').style.display = 'none';
+                });
+                
+                // Add print button functionality
+                container.querySelector('.print-record').addEventListener('click', function() {
+                    window.print();
+                });
+                
+                // Show the modal
+                document.getElementById('record-details-modal').style.display = 'block';
+            } else {
+                showNotification('Record not found', 'error');
+            }
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            const messageElement = document.getElementById('notification-message');
+            
+            notification.className = 'notification';
+            notification.classList.add(type);
+            messageElement.textContent = message;
+            
+            notification.style.display = 'flex';
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html> 

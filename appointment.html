@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Booking | Hospital Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Appointment Booking</h1>
+            <nav>
+                <a href="index.html" class="nav-link">Dashboard</a>
+                <a href="registration.html" class="nav-link">Registration</a>
+                <a href="doctor.html" class="nav-link">Doctors</a>
+                <a href="appointment.html" class="nav-link active">Appointments</a>
+                <a href="history.html" class="nav-link">Medical History</a>
+                <a href="billing.html" class="nav-link">Billing</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="content-wrapper">
+                <div class="form-section">
+                    <h2>Book New Appointment</h2>
+                    <form id="appointment-form">
+                        <div class="form-group">
+                            <label for="patient-id">Patient ID*</label>
+                            <div class="input-with-dropdown">
+                                <input type="text" id="patient-id" name="patient-id" required>
+                                <button type="button" class="btn small" id="patient-lookup">Lookup</button>
+                            </div>
+                            <div id="patient-info" class="preview-info">
+                                <!-- Patient preview info will be shown here -->
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="doctor-specialty">Doctor Specialty*</label>
+                            <select id="doctor-specialty" name="doctor-specialty" required>
+                                <option value="">Select</option>
+                                <option value="Cardiology">Cardiology</option>
+                                <option value="Dermatology">Dermatology</option>
+                                <option value="Endocrinology">Endocrinology</option>
+                                <option value="Gastroenterology">Gastroenterology</option>
+                                <option value="Neurology">Neurology</option>
+                                <option value="Obstetrics">Obstetrics</option>
+                                <option value="Oncology">Oncology</option>
+                                <option value="Ophthalmology">Ophthalmology</option>
+                                <option value="Orthopedics">Orthopedics</option>
+                                <option value="Pediatrics">Pediatrics</option>
+                                <option value="Psychiatry">Psychiatry</option>
+                                <option value="Pulmonology">Pulmonology</option>
+                                <option value="Radiology">Radiology</option>
+                                <option value="Urology">Urology</option>
+                                <option value="General Medicine">General Medicine</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="doctor-id">Select Doctor*</label>
+                            <select id="doctor-id" name="doctor-id" required disabled>
+                                <option value="">Select a specialty first</option>
+                            </select>
+                            <div id="doctor-info" class="preview-info">
+                                <!-- Doctor preview info will be shown here -->
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="appointment-date">Date*</label>
+                                <input type="date" id="appointment-date" name="appointment-date" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="appointment-time">Time*</label>
+                                <select id="appointment-time" name="appointment-time" required disabled>
+                                    <option value="">Select a date first</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reason">Reason for Visit*</label>
+                            <textarea id="reason" name="reason" rows="3" required></textarea>
+                        </div>
+                        
+                        <div class="form-buttons">
+                            <button type="submit" class="btn primary">Book Appointment</button>
+                            <button type="reset" class="btn secondary">Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="view-section">
+                    <h2>Upcoming Appointments</h2>
+                    <div class="search-container">
+                        <input type="text" id="appointment-search" placeholder="Search appointments...">
+                        <select id="status-filter">
+                            <option value="">All Statuses</option>
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="appointments-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Date & Time</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Appointment records will be dynamically populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="appointment-details-modal" class="modal">
+                <div class="modal-content">
+                    <span class="close-modal">&times;</span>
+                    <h2>Appointment Details</h2>
+                    <div id="appointment-details-container">
+                        <!-- Appointment details will be displayed here -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="notification" class="notification">
+                <span id="notification-message"></span>
+                <span class="close-notification">&times;</span>
+            </div>
+        </main>
+
+        <footer>
+            <p>Hospital Management System &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize variables
+            let selectedDoctor = null;
+            
+            // Lookup patient button
+            document.getElementById('patient-lookup').addEventListener('click', function() {
+                const patientId = document.getElementById('patient-id').value;
+                if (!patientId) {
+                    showNotification('Please enter a patient ID', 'error');
+                    return;
+                }
+                
+                // Look up patient in localStorage (simulating database query)
+                const patients = JSON.parse(localStorage.getItem('patients') || '[]');
+                const patient = patients.find(p => p.id === patientId);
+                
+                if (patient) {
+                    // Display patient info preview
+                    document.getElementById('patient-info').innerHTML = `
+                        <p><strong>${patient.name}</strong> (${patient.age} years, ${patient.gender})</p>
+                        <p>Contact: ${patient.contact}</p>
+                    `;
+                    document.getElementById('patient-info').style.display = 'block';
+                } else {
+                    showNotification('Patient not found', 'error');
+                    document.getElementById('patient-info').style.display = 'none';
+                }
+            });
+            
+            // When doctor specialty changes, populate doctor dropdown
+            document.getElementById('doctor-specialty').addEventListener('change', function() {
+                const specialty = this.value;
+                const doctorDropdown = document.getElementById('doctor-id');
+                
+                // Reset doctor dropdown
+                doctorDropdown.innerHTML = '<option value="">Select a doctor</option>';
+                document.getElementById('doctor-info').style.display = 'none';
+                
+                if (!specialty) {
+                    doctorDropdown.disabled = true;
+                    return;
+                }
+                
+                // Get doctors with the selected specialty
+                const doctors = JSON.parse(localStorage.getItem('doctors') || '[]');
+                const filteredDoctors = doctors.filter(d => d.specialty === specialty);
+                
+                if (filteredDoctors.length === 0) {
+                    doctorDropdown.innerHTML = '<option value="">No doctors available for this specialty</option>';
+                    doctorDropdown.disabled = true;
+                } else {
+                    // Populate dropdown with filtered doctors
+                    filteredDoctors.forEach(doctor => {
+                        const option = document.createElement('option');
+                        option.value = doctor.id;
+                        option.textContent = `${doctor.name}`;
+                        doctorDropdown.appendChild(option);
+                    });
+                    doctorDropdown.disabled = false;
+                }
+            });
+            
+            // When doctor is selected, show doctor info
+            document.getElementById('doctor-id').addEventListener('change', function() {
+                const doctorId = this.value;
+                if (!doctorId) {
+                    document.getElementById('doctor-info').style.display = 'none';
+                    selectedDoctor = null;
+                    return;
+                }
+                
+                // Get doctor details
+                const doctors = JSON.parse(localStorage.getItem('doctors') || '[]');
+                const doctor = doctors.find(d => d.id === doctorId);
+                
+                if (doctor) {
+                    selectedDoctor = doctor;
+                    // Display doctor info preview
+                    document.getElementById('doctor-info').innerHTML = `
+                        <p><strong>${doctor.name}</strong> (${doctor.specialty})</p>
+                        <p>Schedule: ${doctor.schedule}</p>
+                    `;
+                    document.getElementById('doctor-info').style.display = 'block';
+                    
+                    // Enable date selection
+                    document.getElementById('appointment-date').disabled = false;
+                } else {
+                    document.getElementById('doctor-info').style.display = 'none';
+                    selectedDoctor = null;
+                }
+            });
+            
+            // When date is selected, populate time slots
+            document.getElementById('appointment-date').addEventListener('change', function() {
+                const selectedDate = this.value;
+                const timeDropdown = document.getElementById('appointment-time');
+                
+                // Reset time dropdown
+                timeDropdown.innerHTML = '<option value="">Select a time</option>';
+                
+                if (!selectedDate || !selectedDoctor) {
+                    timeDropdown.disabled = true;
+                    return;
+                }
+                
+                // Get day of week from selected date
+                const date = new Date(selectedDate);
+                const dayOfWeek = date.toLocaleDateString('en-US', { weekday: 'long' });
+                
+                // Check if doctor works on the selected day
+                if (!selectedDoctor.schedule.includes(dayOfWeek)) {
+                    timeDropdown.innerHTML = '<option value="">Doctor not available on this day</option>';
+                    timeDropdown.disabled = true;
+                    return;
+                }
+                
+                // Simple time slots (in a real system, this would check existing appointments)
+                const timeSlots = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', 
+                                   '13:00', '13:30', '14:00', '14:30', '15:00', '15:30'];
+                
+                // Populate dropdown with time slots
+                timeSlots.forEach(time => {
+                    const option = document.createElement('option');
+                    option.value = time;
+                    option.textContent = time;
+                    timeDropdown.appendChild(option);
+                });
+                
+                timeDropdown.disabled = false;
+            });
+            
+            // Form submission handler
+            document.getElementById('appointment-form').addEventListener('submit', function(event) {
+                event.preventDefault();
+                
+                // Get form values
+                const patientId = document.getElementById('patient-id').value;
+                const doctorId = document.getElementById('doctor-id').value;
+                const appointmentDate = document.getElementById('appointment-date').value;
+                const appointmentTime = document.getElementById('appointment-time').value;
+                const reason = document.getElementById('reason').value;
+                
+                // Validate form data
+                if (!patientId || !doctorId || !appointmentDate || !appointmentTime || !reason) {
+                    showNotification('Please fill all required fields', 'error');
+                    return;
+                }
+                
+                // Check if patient exists
+                const patients = JSON.parse(localStorage.getItem('patients') || '[]');
+                const patient = patients.find(p => p.id === patientId);
+                if (!patient) {
+                    showNotification('Patient not found', 'error');
+                    return;
+                }
+                
+                // Check if doctor exists
+                const doctors = JSON.parse(localStorage.getItem('doctors') || '[]');
+                const doctor = doctors.find(d => d.id === doctorId);
+                if (!doctor) {
+                    showNotification('Doctor not found', 'error');
+                    return;
+                }
+                
+                // Generate a temporary appointment ID (In a real system, this would come from the server)
+                const tempId = 'APT' + Date.now();
+                
+                // Create appointment object
+                const appointment = {
+                    id: tempId,
+                    patientId: patientId,
+                    patientName: patient.name,
+                    doctorId: doctorId,
+                    doctorName: doctor.name,
+                    date: appointmentDate,
+                    time: appointmentTime,
+                    reason: reason,
+                    status: 'Scheduled',
+                    createdAt: new Date().toISOString()
+                };
+                
+                // Store in localStorage (simulating database storage)
+                saveAppointment(appointment);
+                
+                // Show success notification
+                showNotification('Appointment booked successfully. ID: ' + tempId, 'success');
+                
+                // Update appointment table
+                loadAppointments();
+                
+                // Reset the form
+                document.getElementById('appointment-form').reset();
+                document.getElementById('patient-info').style.display = 'none';
+                document.getElementById('doctor-info').style.display = 'none';
+                document.getElementById('doctor-id').disabled = true;
+                document.getElementById('appointment-time').disabled = true;
+                
+                // Update last activity
+                localStorage.setItem('last_activity', 'Appointment booked: ' + new Date().toLocaleString());
+                
+                // In a real system, you would also trigger the C++ backend to save to the file
+                alert('INSTRUCTION: To complete booking this appointment, run the backend C++ program with the command:\n\n' + 
+                      'book_appointment "' + patientId + '" "' + doctorId + '" "' + appointmentDate + '" "' + appointmentTime + '"');
+            });
+            
+            // Initialize appointment table
+            loadAppointments();
+            
+            // Search functionality
+            document.getElementById('appointment-search').addEventListener('input', function() {
+                const statusFilter = document.getElementById('status-filter').value;
+                loadAppointments(this.value, statusFilter);
+            });
+            
+            // Status filter
+            document.getElementById('status-filter').addEventListener('change', function() {
+                const searchTerm = document.getElementById('appointment-search').value;
+                loadAppointments(searchTerm, this.value);
+            });
+            
+            // Modal close button
+            document.querySelector('.close-modal').addEventListener('click', function() {
+                document.getElementById('appointment-details-modal').style.display = 'none';
+            });
+            
+            // Notification close button
+            document.querySelector('.close-notification').addEventListener('click', function() {
+                document.getElementById('notification').style.display = 'none';
+            });
+        });
+        
+        // Save appointment to localStorage
+        function saveAppointment(appointment) {
+            let appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+            appointments.push(appointment);
+            localStorage.setItem('appointments', JSON.stringify(appointments));
+        }
+        
+        // Load appointments from localStorage and display in table
+        function loadAppointments(searchTerm = '', statusFilter = '') {
+            let appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+            
+            // Filter by search term if provided
+            if (searchTerm) {
+                searchTerm = searchTerm.toLowerCase();
+                appointments = appointments.filter(appointment => 
+                    appointment.patientName.toLowerCase().includes(searchTerm) || 
+                    appointment.doctorName.toLowerCase().includes(searchTerm) ||
+                    appointment.id.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // Filter by status if provided
+            if (statusFilter) {
+                appointments = appointments.filter(appointment => appointment.status === statusFilter);
+            }
+            
+            // Sort by date and time
+            appointments.sort((a, b) => {
+                if (a.date !== b.date) {
+                    return a.date.localeCompare(b.date);
+                }
+                return a.time.localeCompare(b.time);
+            });
+            
+            const tbody = document.querySelector('#appointments-table tbody');
+            tbody.innerHTML = '';
+            
+            if (appointments.length === 0) {
+                // Display message if no appointments
+                const row = document.createElement('tr');
+                row.innerHTML = '<td colspan="6" class="no-data">No appointment records found</td>';
+                tbody.appendChild(row);
+            } else {
+                // Display appointment records
+                appointments.forEach(appointment => {
+                    // Create status class for styling
+                    let statusClass = '';
+                    switch (appointment.status) {
+                        case 'Scheduled':
+                            statusClass = 'status-scheduled';
+                            break;
+                        case 'Completed':
+                            statusClass = 'status-completed';
+                            break;
+                        case 'Cancelled':
+                            statusClass = 'status-cancelled';
+                            break;
+                    }
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${appointment.id}</td>
+                        <td>${appointment.patientName}</td>
+                        <td>${appointment.doctorName}</td>
+                        <td>${appointment.date} at ${appointment.time}</td>
+                        <td><span class="status-badge ${statusClass}">${appointment.status}</span></td>
+                        <td>
+                            <button class="btn small view-appointment" data-id="${appointment.id}">View</button>
+                            ${appointment.status === 'Scheduled' ? 
+                              `<button class="btn small cancel-appointment" data-id="${appointment.id}">Cancel</button>` : ''}
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                // Add event listeners to view buttons
+                document.querySelectorAll('.view-appointment').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const appointmentId = this.getAttribute('data-id');
+                        viewAppointmentDetails(appointmentId);
+                    });
+                });
+                
+                // Add event listeners to cancel buttons
+                document.querySelectorAll('.cancel-appointment').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const appointmentId = this.getAttribute('data-id');
+                        cancelAppointment(appointmentId);
+                    });
+                });
+            }
+        }
+        
+        // View appointment details
+        function viewAppointmentDetails(appointmentId) {
+            const appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+            const appointment = appointments.find(a => a.id === appointmentId);
+            
+            if (appointment) {
+                const container = document.getElementById('appointment-details-container');
+                container.innerHTML = `
+                    <div class="appointment-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Appointment ID:</span>
+                            <span class="detail-value">${appointment.id}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Patient:</span>
+                            <span class="detail-value">${appointment.patientName} (ID: ${appointment.patientId})</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Doctor:</span>
+                            <span class="detail-value">${appointment.doctorName} (ID: ${appointment.doctorId})</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Date:</span>
+                            <span class="detail-value">${appointment.date}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Time:</span>
+                            <span class="detail-value">${appointment.time}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Reason:</span>
+                            <span class="detail-value">${appointment.reason}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Status:</span>
+                            <span class="detail-value status-badge ${
+                                appointment.status === 'Scheduled' ? 'status-scheduled' : 
+                                appointment.status === 'Completed' ? 'status-completed' : 'status-cancelled'
+                            }">${appointment.status}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Created:</span>
+                            <span class="detail-value">${new Date(appointment.createdAt).toLocaleString()}</span>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        ${appointment.status === 'Scheduled' ? 
+                          `<button class="btn warning cancel-appointment-modal" data-id="${appointment.id}">Cancel Appointment</button>` : ''}
+                        <button class="btn secondary modal-close">Close</button>
+                    </div>
+                `;
+                
+                // Add close button functionality
+                container.querySelector('.modal-close').addEventListener('click', function() {
+                    document.getElementById('appointment-details-modal').style.display = 'none';
+                });
+                
+                // Add cancel button functionality if present
+                const cancelButton = container.querySelector('.cancel-appointment-modal');
+                if (cancelButton) {
+                    cancelButton.addEventListener('click', function() {
+                        const appointmentId = this.getAttribute('data-id');
+                        cancelAppointment(appointmentId);
+                        document.getElementById('appointment-details-modal').style.display = 'none';
+                    });
+                }
+                
+                // Show the modal
+                document.getElementById('appointment-details-modal').style.display = 'block';
+            } else {
+                showNotification('Appointment not found', 'error');
+            }
+        }
+        
+        // Cancel appointment
+        function cancelAppointment(appointmentId) {
+            const appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+            const index = appointments.findIndex(a => a.id === appointmentId);
+            
+            if (index !== -1) {
+                // Update status to 'Cancelled'
+                appointments[index].status = 'Cancelled';
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                
+                // Show success notification
+                showNotification('Appointment cancelled successfully', 'success');
+                
+                // Update appointment table
+                loadAppointments();
+                
+                // Update last activity
+                localStorage.setItem('last_activity', 'Appointment cancelled: ' + new Date().toLocaleString());
+                
+                // In a real system, you would also trigger the C++ backend to update the file
+                alert('INSTRUCTION: To update this appointment status in the backend, you would need to modify the appointments.txt file.');
+            } else {
+                showNotification('Appointment not found', 'error');
+            }
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            const messageElement = document.getElementById('notification-message');
+            
+            notification.className = 'notification';
+            notification.classList.add(type);
+            messageElement.textContent = message;
+            
+            notification.style.display = 'flex';
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html> 
